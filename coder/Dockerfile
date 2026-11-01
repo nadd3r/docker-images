@@ -24,6 +24,13 @@ RUN ARCH=$(uname -m) && \
     esac && \
     echo $ARCH > /tmp/arch
 
+# mise
+RUN ARCH=$(cat /tmp/arch) && \
+    curl -fsSL https://mise.run | sh
+
+RUN ARCH=$(cat /tmp/arch) && \
+    mv /root/.local/bin/mise /usr/local/bin
+
 # kubectl (stable)
 RUN ARCH=$(cat /tmp/arch) && \
     curl -fsSL "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/${ARCH}/kubectl" \
@@ -96,6 +103,8 @@ RUN rm -f /tmp/arch && \
 # Switch back to the coder user (already set up in the base image)
 USER coder
 WORKDIR /home/coder
+RUN echo 'eval "$(mise activate bash)"' >> ~/.bashrc
+
 
 # Ensure tools are on PATH (they are in /usr/local/bin which is already included)
 ENV PATH="/usr/local/bin:${PATH}"
